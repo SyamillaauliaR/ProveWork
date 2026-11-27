@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Briefcase, ClipboardList, Home, LogOut, ScrollText, Settings, ShieldCheck, User, Wallet } from "lucide-react";
+import { Briefcase, Bot, ClipboardList, Home, LogOut, ScrollText, Settings, ShieldCheck, User, Wallet } from "lucide-react";
 import { short, useStore } from "@/lib/store";
 import logoIcon from "@/assets/logo-icon-a.png";
 
 const items = [
   { to: "/", label: "Beranda", icon: Home },
   { to: "/tasks", label: "Tugas", icon: ClipboardList },
+  { to: "/assistant", label: "Asisten", icon: Bot },
   { to: "/employer", label: "Pemberi", icon: Briefcase, role: "employer" },
   { to: "/talent", label: "Talenta", icon: User, role: "talent" },
   { to: "/verify", label: "Verifikasi", icon: ShieldCheck },
@@ -18,7 +19,7 @@ const roleLabel = { talent: "Talenta", employer: "Pemberi tugas", verifier: "Ver
 export function AppShell({ children }: { children: ReactNode }) {
   const { wallet, disconnect } = useStore();
   const nav = items.filter((i) => !("role" in i) || !wallet || wallet.role === i.role);
-  const mobile = nav.filter((i) => i.to !== "/").slice(0, 4);
+  const mobile = nav.filter((i) => i.to !== "/").slice(0, 6);
   return (
     <div className="min-h-screen md:flex">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/60 p-4 md:flex">
@@ -39,7 +40,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-10">{children}</main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur md:hidden">
+      <nav
+        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-card/95 backdrop-blur md:hidden"
+        style={{ gridTemplateColumns: `repeat(${mobile.length + 1}, minmax(0, 1fr))` }}
+      >
         {[...mobile, { to: "/connect" as const, label: "Wallet", icon: Wallet }].map(({ to, label, icon: I }) => (
           <Link key={to} to={to} className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] text-muted-foreground" activeProps={{ className: "!text-primary" }}>
             <I className="h-5 w-5" />{label}

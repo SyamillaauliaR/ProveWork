@@ -15,23 +15,23 @@ function emitStorageChange(): void {
 function isThread(value: unknown): value is AssistantThread {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
-  return typeof record.id === "string"
-    && typeof record.title === "string"
-    && typeof record.updatedAt === "string"
-    && (record.mode === "qa" || record.mode === "rag" || record.mode === "agent")
-    && Array.isArray(record.messages)
-    && typeof record.activities === "object"
-    && record.activities !== null;
+  return typeof record["id"] === "string"
+    && typeof record["title"] === "string"
+    && typeof record["updatedAt"] === "string"
+    && (record["mode"] === "qa" || record["mode"] === "rag" || record["mode"] === "agent")
+    && Array.isArray(record["messages"])
+    && typeof record["activities"] === "object"
+    && record["activities"] !== null;
 }
 
 function isDocument(value: unknown): value is AssistantDocument {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
-  return typeof record.id === "string"
-    && typeof record.name === "string"
-    && typeof record.mediaType === "string"
-    && typeof record.text === "string"
-    && typeof record.addedAt === "string";
+  return typeof record["id"] === "string"
+    && typeof record["name"] === "string"
+    && typeof record["mediaType"] === "string"
+    && typeof record["text"] === "string"
+    && typeof record["addedAt"] === "string";
 }
 
 export function readAssistantThreads(): AssistantThread[] {
@@ -165,14 +165,15 @@ export async function extractAssistantDocument(file: File): Promise<AssistantDoc
       "pdfjs-dist/build/pdf.worker.min.mjs",
       import.meta.url,
     ).toString();
-    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
+    const pdf = await loadingTask.promise;
     const pages: string[] = [];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join(" "));
     }
-    await pdf.destroy();
+    await loadingTask.destroy();
     text = pages.join("\n");
   } else {
     text = await file.text();

@@ -68,6 +68,11 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     if (!loaded || !thread) return;
     const current = readAssistantThreads().find((item) => item.id === threadId);
     if (!current) return;
+    const unchanged =
+      current.mode === mode
+      && JSON.stringify(current.messages) === JSON.stringify(messages)
+      && JSON.stringify(current.activities) === JSON.stringify(activities);
+    if (unchanged) return;
     const saved = saveThread({
       ...current,
       mode,

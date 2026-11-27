@@ -1,5 +1,29 @@
 import "@testing-library/jest-dom/vitest";
 
+// jsdom lacks the observers the chat scroll container relies on.
+class StubObserver {
+  constructor(_callback?: unknown) {}
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+
+Object.defineProperty(globalThis, "ResizeObserver", {
+  writable: true,
+  value: StubObserver,
+});
+Object.defineProperty(globalThis, "IntersectionObserver", {
+  writable: true,
+  value: StubObserver,
+});
+Object.defineProperty(Element.prototype, "scrollIntoView", {
+  writable: true,
+  value: () => {},
+});
+
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},

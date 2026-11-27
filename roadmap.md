@@ -1,6 +1,7 @@
 # ProveWork AI assistant
 
-- [ ] Add the assistant workspace for Q&A, ProveWork knowledge retrieval, uploaded documents, and agent actions.
+- [x] Add the assistant workspace for Q&A, ProveWork knowledge retrieval, uploaded documents, and agent actions.
+- [x] Fix preview build errors left by the remix (assistant storage typing, PDF cleanup, AI element props).
 - [ ] Store conversations and private documents using the identity selected by the user.
 - [ ] Prepare the server-side model connection without requesting a provider key yet.
-- [ ] Verify streaming, retrieval, uploads, responsive layout, and current preview errors.
+- [ ] Verify streaming and uploads once the model connection exists.

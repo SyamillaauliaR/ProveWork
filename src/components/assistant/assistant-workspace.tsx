@@ -33,8 +33,10 @@ export function AssistantWorkspace() {
   const activeThreadId = routeParts[0] === "assistant" ? routeParts[1] ?? null : null;
 
   const refreshStorage = useCallback(() => {
-    setThreads(readAssistantThreads());
-    setDocuments(readAssistantDocuments());
+    const nextThreads = readAssistantThreads();
+    const nextDocuments = readAssistantDocuments();
+    setThreads((prev) => (JSON.stringify(prev) === JSON.stringify(nextThreads) ? prev : nextThreads));
+    setDocuments((prev) => (JSON.stringify(prev) === JSON.stringify(nextDocuments) ? prev : nextDocuments));
     setReady(true);
   }, []);
 

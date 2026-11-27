@@ -10,18 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TalentRouteImport } from './routes/talent'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as AssistantThreadIdRouteImport } from './routes/assistant.$threadId'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksIdRouteImport } from './routes/tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditRoute = AuditRouteImport.update({
@@ -54,6 +61,11 @@ const VerifyRoute = VerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
+  id: '/$threadId',
+  path: '/$threadId',
+  getParentRoute: () => AssistantRoute,
+} as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/tasks/',
   path: '/tasks/',
@@ -67,35 +79,41 @@ const TasksIdRoute = TasksIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks': typeof TasksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
 }
@@ -103,40 +121,47 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assistant'
     | '/audit'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/assistant'
     | '/audit'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks'
   id:
     | '__root__'
     | '/'
+    | '/assistant'
     | '/audit'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistantRoute: typeof AssistantRouteWithChildren
   AuditRoute: typeof AuditRoute
   ConnectRoute: typeof ConnectRoute
   EmployerRoute: typeof EmployerRoute
@@ -154,6 +179,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit': {
@@ -198,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant/$threadId': {
+      id: '/assistant/$threadId'
+      path: '/$threadId'
+      fullPath: '/assistant/$threadId'
+      preLoaderRoute: typeof AssistantThreadIdRouteImport
+      parentRoute: typeof AssistantRoute
+    }
     '/tasks/': {
       id: '/tasks/'
       path: '/tasks'
@@ -215,8 +254,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AssistantRouteChildren {
+  AssistantThreadIdRoute: typeof AssistantThreadIdRoute
+}
+
+const AssistantRouteChildren: AssistantRouteChildren = {
+  AssistantThreadIdRoute: AssistantThreadIdRoute,
+}
+
+const AssistantRouteWithChildren = AssistantRoute._addFileChildren(
+  AssistantRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistantRoute: AssistantRouteWithChildren,
   AuditRoute: AuditRoute,
   ConnectRoute: ConnectRoute,
   EmployerRoute: EmployerRoute,

@@ -9,6 +9,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // use-stick-to-bottom reads ResizeObserver at mount time; inlining it keeps it
+    // in the jsdom realm where src/test/setup.ts stubs the observers.
+    server: { deps: { inline: [/use-stick-to-bottom/] } },
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },

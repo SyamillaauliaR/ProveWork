@@ -14,4 +14,14 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("serves the assistant workspace and a conversation thread", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const workspace = router.matchRoutes("/assistant");
+    const thread = router.matchRoutes("/assistant/thread-123");
+
+    expect(workspace.at(-1)?.routeId).toBe("/assistant");
+    expect(thread.at(-1)?.routeId).toBe("/assistant/$threadId");
+  });
 });

@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Rules
+
+- Assistant history writes must skip a save when the stored thread already matches
+  the in-memory state: the workspace re-reads storage after every write, so an
+  unconditional save re-triggers its own effect and the page hangs.
