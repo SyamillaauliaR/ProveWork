@@ -10,6 +10,8 @@ export const Route = createFileRoute("/talent")({
     { name: "description", content: "Lihat bukti kerja, skor AI, dan atestasi pengalaman mikro Anda." },
     { property: "og:title", content: "Dashboard Talenta — ProveWork" },
     { property: "og:description", content: "Kumpulan atestasi pengalaman mikro talenta." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: () => <RequireRole roles={["talent"]}><Talent /></RequireRole>,
 });

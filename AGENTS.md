@@ -14,3 +14,4 @@
 - Assistant history writes must skip a save when the stored thread already matches
   the in-memory state: the workspace re-reads storage after every write, so an
   unconditional save re-triggers its own effect and the page hangs.
+- Keep the narrow-screen bar focused on core work screens and expose remaining routes from the header menu so navigation stays reachable without crowding.

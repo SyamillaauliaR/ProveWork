@@ -14,6 +14,8 @@ export const Route = createFileRoute("/connect")({
     { name: "description", content: "Hubungkan wallet Solana devnet dan pilih peran Anda di ProveWork." },
     { property: "og:title", content: "Hubungkan Wallet — ProveWork" },
     { property: "og:description", content: "Pilih peran talenta, pemberi tugas, atau verifier." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Connect,
 });

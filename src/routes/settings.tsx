@@ -11,6 +11,8 @@ export const Route = createFileRoute("/settings")({
     { name: "description", content: "Perbarui nama tampilan dan alamat wallet publik Anda di ProveWork." },
     { property: "og:title", content: "Pengaturan Profil — ProveWork" },
     { property: "og:description", content: "Ubah alias dan alamat wallet publik tanpa private key." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: () => <RequireRole roles={["talent", "employer", "verifier"]}><Settings /></RequireRole>,
 });

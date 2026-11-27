@@ -7,6 +7,8 @@ export const Route = createFileRoute("/assistant/$threadId")({
     { name: "description", content: "Lanjutkan percakapan dengan asisten ProveWork." },
     { property: "og:title", content: "Percakapan Asisten ProveWork" },
     { property: "og:description", content: "Percakapan dengan asisten ProveWork." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: AssistantThread,
 });

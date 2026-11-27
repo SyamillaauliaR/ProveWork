@@ -1,6 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Briefcase, Bot, ClipboardList, Home, LogOut, ScrollText, Settings, ShieldCheck, User, Wallet } from "lucide-react";
+import { Briefcase, Bot, ClipboardList, Home, LogOut, MoreHorizontal, ScrollText, Settings, ShieldCheck, User, Wallet } from "lucide-react";
+import { Button } from "@/components/kit";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { short, useStore } from "@/lib/store";
 import logoIcon from "@/assets/logo-icon-a.png";
 
@@ -18,11 +20,15 @@ const roleLabel = { talent: "Talenta", employer: "Pemberi tugas", verifier: "Ver
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { wallet, disconnect } = useStore();
+  const { pathname } = useLocation();
   const nav = items.filter((i) => !("role" in i) || !wallet || wallet.role === i.role);
-  const mobile = nav.filter((i) => i.to !== "/").slice(0, 6);
+  const primaryMobilePaths = new Set(["/tasks", "/verify", "/audit"]);
+  const mobilePrimary = nav.filter((i) => primaryMobilePaths.has(i.to));
+  const mobileOverflow = nav.filter((i) => !primaryMobilePaths.has(i.to));
+  const moreIsActive = mobileOverflow.some((i) => pathname === i.to || (i.to !== "/" && pathname.startsWith(`${i.to}/`)));
   return (
     <div className="min-h-screen md:flex">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/60 p-4 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/60 p-4 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-2 px-2 font-display text-xl font-bold"><img src={logoIcon} alt="ProveWork" width={32} height={32} className="h-8 w-8 rounded-lg" />ProveWork</Link>
         <nav className="flex flex-1 flex-col gap-1">
           {nav.map(({ to, label, icon: I }) => (
@@ -33,22 +39,43 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <WalletBox wallet={wallet} onOut={disconnect} />
       </aside>
-      <div className="flex-1 pb-20 md:pb-0">
-        <header className="flex items-center justify-between border-b border-border px-4 py-3 md:hidden">
-          <Link to="/" className="flex items-center gap-1.5 font-display text-lg font-bold"><img src={logoIcon} alt="ProveWork" width={24} height={24} className="h-6 w-6 rounded-md" />ProveWork</Link>
-          <div className="flex items-center gap-2">{wallet && <Link to="/settings" aria-label="Pengaturan profil" className="rounded-full bg-secondary p-2"><Settings className="h-3.5 w-3.5" /></Link>}<Link to="/connect" className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold"><Wallet className="h-3.5 w-3.5 text-primary" />{wallet ? short(wallet.address) : "Hubungkan"}</Link></div>
+      <div className="flex-1 pb-20 lg:pb-0">
+        <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 sm:px-4 lg:hidden">
+          <Link to="/" className="flex items-center gap-1.5 font-display text-lg font-bold"><img src={logoIcon} alt="ProveWork" width={24} height={24} className="h-6 w-6 rounded-md" /><span className="hidden min-[380px]:inline">ProveWork</span></Link>
+          <div className="flex items-center gap-1.5">
+            {mobileOverflow.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" aria-label="Menu lainnya" title="Menu lainnya" className={`h-9 w-9 p-0 ${moreIsActive ? "bg-primary/10 text-primary" : ""}`}><MoreHorizontal className="h-5 w-5" /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuLabel>Navigasi</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {mobileOverflow.map(({ to, label, icon: I }) => (
+                    <DropdownMenuItem key={to} asChild>
+                      <Link to={to} activeOptions={{ exact: to === "/" }} activeProps={{ className: "bg-secondary text-primary" }} className="flex w-full items-center gap-2"><I className="h-4 w-4" />{label}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            {wallet && <Link to="/settings" aria-label="Pengaturan profil" title="Pengaturan profil" className="rounded-full bg-secondary p-2"><Settings className="h-4 w-4" /></Link>}
+            <Link to="/connect" aria-label="Hubungkan wallet" className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold"><Wallet className="h-3.5 w-3.5 text-primary" /><span className="hidden min-[380px]:inline">{wallet ? short(wallet.address) : "Hubungkan"}</span><span className="min-[380px]:hidden">Wallet</span></Link>
+          </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-10">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">{children}</main>
       </div>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-card/95 backdrop-blur md:hidden"
-        style={{ gridTemplateColumns: `repeat(${mobile.length + 1}, minmax(0, 1fr))` }}
-      >
-        {[...mobile, { to: "/connect" as const, label: "Wallet", icon: Wallet }].map(({ to, label, icon: I }) => (
-          <Link key={to} to={to} className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] text-muted-foreground" activeProps={{ className: "!text-primary" }}>
-            <I className="h-5 w-5" />{label}
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur lg:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-4">
+          {mobilePrimary.map(({ to, label, icon: I }) => (
+            <Link key={to} to={to} className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] leading-none text-muted-foreground" activeProps={{ className: "!text-primary" }}>
+              <I className="h-5 w-5" />{label}
+            </Link>
+          ))}
+          <Link to="/connect" aria-label="Wallet" className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] leading-none text-muted-foreground" activeProps={{ className: "!text-primary" }}>
+            <Wallet className="h-5 w-5" />Wallet
           </Link>
-        ))}
+        </div>
       </nav>
     </div>
   );

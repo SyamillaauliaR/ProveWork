@@ -8,6 +8,8 @@ export const Route = createFileRoute("/employer")({
     { name: "description", content: "Pantau micro-tugas, bukti masuk, skor AI, dan atestasi yang diterbitkan." },
     { property: "og:title", content: "Dashboard Pemberi Tugas — ProveWork" },
     { property: "og:description", content: "Statistik tugas dan bukti untuk pemberi tugas." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: () => <RequireRole roles={["employer"]}><Employer /></RequireRole>,
 });

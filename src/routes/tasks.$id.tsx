@@ -14,6 +14,8 @@ export const Route = createFileRoute("/tasks/$id")({
     { name: "description", content: "Rubrik tugas, bukti kerja, skor AI, dan konfirmasi pemberi tugas." },
     { property: "og:title", content: "Detail Tugas & Bukti — ProveWork" },
     { property: "og:description", content: "Lihat rubrik dan status bukti kerja." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Detail,
 });
