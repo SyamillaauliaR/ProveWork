@@ -34,3 +34,27 @@ export interface AssistantThread {
   messages: UIMessage[];
   activities: Record<string, AssistantActivity>;
 }
+
+export type AssistantConnectionState = "checking" | "connected" | "missing" | "error";
+
+export interface AssistantConnectionStatus {
+  state: AssistantConnectionState;
+  message: string;
+}
+
+export interface GroqMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface GroqSource {
+  title: string;
+  excerpt: string;
+  kind: AssistantSourceKind;
+}
+
+export interface GroqChatInput {
+  mode: AssistantMode;
+  messages: GroqMessage[];
+  sources: GroqSource[];
+}

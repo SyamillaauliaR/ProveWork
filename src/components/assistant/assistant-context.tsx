@@ -1,12 +1,14 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { Task } from "@/lib/types";
-import type { AssistantDocument, AssistantThread } from "@/lib/assistant-types";
+import type { AssistantConnectionStatus, AssistantDocument, AssistantThread } from "@/lib/assistant-types";
 
 export interface AssistantWorkspaceValue {
   ready: boolean;
   threads: AssistantThread[];
   documents: AssistantDocument[];
   tasks: Task[];
+  connectionStatus: AssistantConnectionStatus;
+  setConnectionStatus: (status: AssistantConnectionStatus) => void;
   createThread: (initialPrompt?: string) => AssistantThread | null;
   saveThread: (thread: AssistantThread) => boolean;
   deleteThread: (id: string) => boolean;

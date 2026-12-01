@@ -20,9 +20,10 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import logoIcon from "@/assets/logo-icon-a.png";
-import { buildAssistantSources, createLocalAssistantReply } from "@/lib/assistant-search";
+import { buildAssistantSources, searchAssistantSources, shouldFindTasks } from "@/lib/assistant-search";
 import { consumeAssistantDraft, createTextMessage, readAssistantThreads } from "@/lib/assistant-storage";
-import type { AssistantActivity, AssistantCitation, AssistantMode } from "@/lib/assistant-types";
+import type { AssistantActivity, AssistantCitation, AssistantMode, GroqChatInput } from "@/lib/assistant-types";
+import { sendGroqChat } from "@/lib/groq-client";
 import { useAssistantWorkspace } from "./assistant-context";
 import { DocumentUploadButton } from "./document-upload-button";
 
@@ -33,15 +34,16 @@ const modes: { id: AssistantMode; label: string; icon: typeof MessageCircle }[] 
 ];
 
 export function AssistantConversation({ threadId }: { threadId: string }) {
-  const { ready, threads, tasks, documents, saveThread } = useAssistantWorkspace();
+  const { ready, threads, tasks, documents, saveThread, connectionStatus, setConnectionStatus } = useAssistantWorkspace();
   const thread = threads.find((item) => item.id === threadId);
   const [loaded, setLoaded] = useState(false);
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [activities, setActivities] = useState<Record<string, AssistantActivity>>({});
   const [mode, setMode] = useState<AssistantMode>("qa");
   const [status, setStatus] = useState<ChatStatus>("ready");
+  const [requestError, setRequestError] = useState<string | null>(null);
   const composerRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<number | null>(null);
+  const requestControllerRef = useRef<AbortController | null>(null);
   const storageWarningShown = useRef(false);
   const sources = useMemo(() => buildAssistantSources(tasks, documents), [tasks, documents]);
 
@@ -60,9 +62,7 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     setLoaded(true);
   }, [threadId, ready]);
 
-  useEffect(() => () => {
-    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-  }, []);
+  useEffect(() => () => requestControllerRef.current?.abort(), []);
 
   useEffect(() => {
     if (!loaded || !thread) return;
@@ -86,9 +86,15 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     }
   }, [activities, loaded, messages, mode, saveThread, thread, threadId]);
 
-  const submitPrompt = useCallback((rawText: string) => {
+  const submitPrompt = useCallback(async (rawText: string) => {
     const text = rawText.trim();
     if (!text || status === "submitted" || !loaded) return;
+    if (text.length > 8_000) {
+      const message = "Pertanyaan terlalu panjang. Batasnya 8.000 karakter.";
+      setRequestError(message);
+      toast.error(message);
+      return;
+    }
 
     const latestThread = readAssistantThreads().find((item) => item.id === threadId);
     if (!latestThread) return;
@@ -109,18 +115,36 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
     }
 
     setMessages(nextMessages);
+    setRequestError(null);
     setStatus("submitted");
     composerRef.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
 
-    timeoutRef.current = window.setTimeout(() => {
-      const result = createLocalAssistantReply(text, mode, sources);
-      const assistantMessage = createTextMessage("assistant", result.text, `msg-${crypto.randomUUID()}`);
+    try {
+      const hits = searchAssistantSources(text, sources, mode === "agent" ? 5 : 3);
+      const chatInput: GroqChatInput = {
+        mode,
+        messages: nextMessages.flatMap((message) => {
+          if (message.role !== "user" && message.role !== "assistant") return [];
+          const content = message.parts.reduce(
+            (combined, part) => part.type === "text" ? `${combined}${combined ? "\n" : ""}${part.text}` : combined,
+            "",
+          ).trim();
+          return content ? [{ role: message.role, content: content.slice(-8_000) }] : [];
+        }).slice(-16),
+        sources: hits.map(({ title, excerpt, kind }) => ({ title, excerpt, kind })),
+      };
+      const answer = await sendGroqChat(chatInput, controller.signal);
+      if (controller.signal.aborted) return;
+
+      const assistantMessage = createTextMessage("assistant", answer, `msg-${crypto.randomUUID()}`);
       const activity: AssistantActivity = {
         id: assistantMessage.id,
-        toolName: result.toolName,
+        toolName: mode === "agent" && shouldFindTasks(text) ? "find_tasks" : "search_knowledge",
         mode,
         query: text,
-        results: result.hits.map(({ id, title: sourceTitle, excerpt, kind }) => ({ id, title: sourceTitle, excerpt, kind })),
+        results: hits.map(({ id, title: sourceTitle, excerpt, kind }) => ({ id, title: sourceTitle, excerpt, kind })),
       };
       const latest = readAssistantThreads().find((item) => item.id === threadId) ?? {
         ...latestThread,
@@ -139,11 +163,25 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
       if (saved) {
         setMessages(completedMessages);
         setActivities(completedActivities);
+        setConnectionStatus({ state: "connected", message: "Permintaan percakapan berhasil dijawab oleh Groq." });
+      } else {
+        const message = "Jawaban diterima, tetapi riwayat tidak dapat disimpan di browser ini.";
+        setRequestError(message);
+        toast.error(message);
       }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const message = error instanceof Error
+        ? error.message
+        : "Terjadi kesalahan saat menghubungi Groq. Coba lagi.";
+      setRequestError(message);
+      setConnectionStatus({ state: "error", message });
+      toast.error(message);
+    } finally {
+      if (requestControllerRef.current === controller) requestControllerRef.current = null;
       setStatus("ready");
-      timeoutRef.current = null;
-    }, 320);
-  }, [loaded, messages, mode, saveThread, sources, status, threadId]);
+    }
+  }, [loaded, messages, mode, saveThread, setConnectionStatus, sources, status, threadId]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -160,8 +198,8 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
   }, [loaded, status, threadId]);
 
   const stop = () => {
-    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    timeoutRef.current = null;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
     setStatus("ready");
   };
 
@@ -263,10 +301,17 @@ export function AssistantConversation({ threadId }: { threadId: string }) {
               disabled={status === "submitted"}
             />
             <PromptInputFooter className="justify-between px-2 pb-2">
-              <Badge tone="muted">Mode lokal</Badge>
+              <Badge tone={connectionStatus.state === "connected" ? "success" : connectionStatus.state === "error" ? "danger" : "muted"}>
+                {connectionStatus.state === "connected" ? "Groq aktif" : connectionStatus.state === "checking" ? "Memeriksa Groq…" : "Groq belum siap"}
+              </Badge>
               <PromptInputSubmit status={status} onStop={stop} aria-label={status === "submitted" ? "Hentikan" : "Kirim pertanyaan"} />
             </PromptInputFooter>
           </PromptInput>
+          {requestError && (
+            <p role="alert" className="mt-2 border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              {requestError}
+            </p>
+          )}
         </div>
       </div>
     </div>

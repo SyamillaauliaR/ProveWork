@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Bot, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Bot, MessageCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button } from "@/components/kit";
 import logoIcon from "@/assets/logo-icon-a.png";
 import { useStore } from "@/lib/store";
-import type { AssistantDocument, AssistantThread } from "@/lib/assistant-types";
+import type { AssistantConnectionStatus, AssistantDocument, AssistantThread } from "@/lib/assistant-types";
+import { readGroqConnectionStatus } from "@/lib/groq-client";
 import {
   ASSISTANT_DOCUMENTS_KEY,
   ASSISTANT_STORAGE_EVENT,
@@ -29,6 +30,10 @@ export function AssistantWorkspace() {
   const [ready, setReady] = useState(false);
   const [threads, setThreads] = useState<AssistantThread[]>([]);
   const [documents, setDocuments] = useState<AssistantDocument[]>([]);
+  const [connectionStatus, setConnectionStatus] = useState<AssistantConnectionStatus>({
+    state: "checking",
+    message: "Memeriksa koneksi Groq…",
+  });
   const routeParts = pathname.split("/").filter(Boolean);
   const activeThreadId = routeParts[0] === "assistant" ? routeParts[1] ?? null : null;
 
@@ -39,6 +44,22 @@ export function AssistantWorkspace() {
     setDocuments((prev) => (JSON.stringify(prev) === JSON.stringify(nextDocuments) ? prev : nextDocuments));
     setReady(true);
   }, []);
+
+  const refreshConnectionStatus = useCallback(async () => {
+    setConnectionStatus({ state: "checking", message: "Memeriksa koneksi Groq…" });
+    try {
+      setConnectionStatus(await readGroqConnectionStatus());
+    } catch {
+      setConnectionStatus({
+        state: "error",
+        message: "Pemeriksaan koneksi gagal. Pastikan Lovable Cloud dapat dijangkau lalu coba lagi.",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshConnectionStatus();
+  }, [refreshConnectionStatus]);
 
   useEffect(() => {
     refreshStorage();
@@ -102,12 +123,29 @@ export function AssistantWorkspace() {
     threads,
     documents,
     tasks,
+    connectionStatus,
+    setConnectionStatus,
     createThread,
     saveThread,
     deleteThread,
     addDocument,
     deleteDocument,
-  }), [ready, threads, documents, tasks, createThread, saveThread, deleteThread, addDocument, deleteDocument]);
+  }), [ready, threads, documents, tasks, connectionStatus, createThread, saveThread, deleteThread, addDocument, deleteDocument]);
+
+  const modelTone = connectionStatus.state === "connected"
+    ? "success"
+    : connectionStatus.state === "missing"
+      ? "warning"
+      : connectionStatus.state === "error"
+        ? "danger"
+        : "muted";
+  const modelLabel = connectionStatus.state === "connected"
+    ? "Groq terhubung"
+    : connectionStatus.state === "missing"
+      ? "API key belum tersedia"
+      : connectionStatus.state === "error"
+        ? "Koneksi Groq bermasalah"
+        : "Memeriksa Groq…";
 
   const startConversation = (prompt?: string) => {
     const thread = createThread(prompt);
@@ -124,12 +162,31 @@ export function AssistantWorkspace() {
             <h1 className="font-display text-2xl font-bold">Asisten ProveWork</h1>
           </div>
         </div>
-        <Badge tone="warning">Model utama belum terhubung</Badge>
+        <div className="flex items-center gap-1.5">
+          <span title={connectionStatus.message}><Badge tone={modelTone}>{modelLabel}</Badge></span>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-8 w-8 px-0 py-0"
+            aria-label="Periksa koneksi Groq"
+            title="Periksa koneksi Groq"
+            disabled={connectionStatus.state === "checking"}
+            onClick={() => void refreshConnectionStatus()}
+          >
+            <RefreshCw className={`h-4 w-4 ${connectionStatus.state === "checking" ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
       </div>
 
       <div className="mb-3 border-y border-border px-3 py-2 text-xs text-muted-foreground">
-        Riwayat dan dokumen saat ini tersimpan di browser ini. Koneksi model dan sinkronisasi Cloud belum diaktifkan.
+        Riwayat dan dokumen tersimpan di browser ini; sinkronisasi Cloud belum diaktifkan.
       </div>
+
+      {(connectionStatus.state === "missing" || connectionStatus.state === "error") && (
+        <div role="alert" className="mb-3 border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {connectionStatus.message}
+        </div>
+      )}
 
       <div className="grid min-h-[min(72vh,760px)] overflow-hidden rounded-lg border border-border bg-card/30 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className={[
