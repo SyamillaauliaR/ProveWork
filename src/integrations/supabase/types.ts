@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -48,6 +49,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chunk_index: number
           content: string
@@ -86,6 +88,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_path?: string | null
@@ -111,16 +114,17 @@ export type Database = {
           conversation_id: string
           created_at: string
           id: string
-          message: Json
+          message: NonNullable<Json>
           message_id: string
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
           id?: string
-          message: Json
+          message: NonNullable<Json>
           message_id: string
           role: string
           user_id: string
@@ -129,7 +133,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
-          message?: Json
+          message?: NonNullable<Json>
           message_id?: string
           role?: string
           user_id?: string
@@ -144,11 +148,390 @@ export type Database = {
           },
         ]
       }
+      attestations: {
+        Row: {
+          attestation_hash: string
+          code: string
+          id: string
+          issued_at: string
+          level: string
+          revoked_at: string | null
+          score_snapshot: number
+          status: string
+          submission_id: string
+          talent_id: string
+          task_id: string
+          task_title: string
+          tx_signature: string
+        }
+        ComputedFields: never
+        Insert: {
+          attestation_hash: string
+          code: string
+          id?: string
+          issued_at?: string
+          level: string
+          revoked_at?: string | null
+          score_snapshot: number
+          status?: string
+          submission_id: string
+          talent_id: string
+          task_id: string
+          task_title: string
+          tx_signature: string
+        }
+        Update: {
+          attestation_hash?: string
+          code?: string
+          id?: string
+          issued_at?: string
+          level?: string
+          revoked_at?: string | null
+          score_snapshot?: number
+          status?: string
+          submission_id?: string
+          talent_id?: string
+          task_id?: string
+          task_title?: string
+          tx_signature?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attestations_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attestations_talent_id_fkey"
+            columns: ["talent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attestations_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_events: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          detail: string
+          id: string
+          target: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          detail?: string
+          id?: string
+          target: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          detail?: string
+          id?: string
+          target?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_skills: {
+        Row: {
+          created_at: string
+          profile_id: string
+          skill_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          profile_id: string
+          skill_id: string
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+          skill_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_skills_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          access_code_hash: string | null
+          avatar_path: string | null
+          bio: string
+          created_at: string
+          display_name: string
+          headline: string
+          id: string
+          location: string
+          public_slug: string
+          updated_at: string
+          visibility: Database["public"]["Enums"]["profile_visibility"]
+        }
+        ComputedFields: never
+        Insert: {
+          access_code_hash?: string | null
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          display_name?: string
+          headline?: string
+          id: string
+          location?: string
+          public_slug: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["profile_visibility"]
+        }
+        Update: {
+          access_code_hash?: string | null
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          display_name?: string
+          headline?: string
+          id?: string
+          location?: string
+          public_slug?: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["profile_visibility"]
+        }
+        Relationships: []
+      }
+      skills: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          normalized_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          normalized_name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          normalized_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skills_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      submissions: {
+        Row: {
+          ai_score: number | null
+          ai_summary: string | null
+          created_at: string
+          id: string
+          proof_text: string
+          proof_url: string
+          status: string
+          talent_id: string
+          talent_name: string
+          task_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_score?: number | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          proof_text: string
+          proof_url?: string
+          status?: string
+          talent_id: string
+          talent_name: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          ai_score?: number | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          proof_text?: string
+          proof_url?: string
+          status?: string
+          talent_id?: string
+          talent_name?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submissions_talent_id_fkey"
+            columns: ["talent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submissions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          created_at: string
+          description: string
+          employer_id: string
+          id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          employer_id: string
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          employer_id?: string
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_employer_id_fkey"
+            columns: ["employer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          address: string
+          created_at: string
+          id: string
+          profile_id: string
+          provider: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          id?: string
+          profile_id: string
+          provider?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: string
+          profile_id?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       match_ai_knowledge_chunks: {
         Args: { _match_count?: number; _query_embedding: string }
         Returns: {
@@ -161,7 +544,8 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "talent" | "employer" | "verifier"
+      profile_visibility: "public" | "unlisted" | "private"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -288,6 +672,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["talent", "employer", "verifier"],
+      profile_visibility: ["public", "unlisted", "private"],
+    },
   },
 } as const
