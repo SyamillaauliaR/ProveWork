@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AssistantConnectionStatus } from "@/lib/assistant-types";
 
 // The conversation view renders <Link>, which needs a router; stub it so this test
 // exercises the save effect instead of router plumbing.
@@ -25,6 +26,10 @@ const {
 // thread object identity changes on each write.
 function Harness({ threadId }: { threadId: string }) {
   const [threads, setThreads] = useState(() => readAssistantThreads());
+  const [connectionStatus, setConnectionStatus] = useState<AssistantConnectionStatus>({
+    state: "checking",
+    message: "Memeriksa koneksi Groq…",
+  });
   const saveThread = useCallback((thread: Parameters<typeof saveAssistantThread>[0]) => {
     const saved = saveAssistantThread(thread);
     setThreads(readAssistantThreads());
@@ -35,12 +40,14 @@ function Harness({ threadId }: { threadId: string }) {
     threads,
     documents: [],
     tasks: [],
+    connectionStatus,
+    setConnectionStatus,
     createThread: () => null,
     saveThread,
     deleteThread: () => false,
     addDocument: () => false,
     deleteDocument: () => false,
-  }), [threads, saveThread]);
+  }), [threads, connectionStatus, saveThread]);
 
   return (
     <AssistantWorkspaceProvider value={value}>
