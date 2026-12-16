@@ -18,6 +18,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TalentRouteImport } from './routes/talent'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as ApiGroqChatRouteImport } from './routes/api/groq-chat'
+import { Route as ApiProfileCvRouteImport } from './routes/api/profile-cv'
 import { Route as AssistantThreadIdRouteImport } from './routes/assistant.$threadId'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksIdRouteImport } from './routes/tasks.$id'
@@ -67,6 +68,11 @@ const ApiGroqChatRoute = ApiGroqChatRouteImport.update({
   path: '/api/groq-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProfileCvRoute = ApiProfileCvRouteImport.update({
+  id: '/api/profile-cv',
+  path: '/api/profile-cv',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
   id: '/$threadId',
   path: '/$threadId',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
+  '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
+  '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks': typeof TasksIndexRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
+  '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/talent'
     | '/verify'
     | '/api/groq-chat'
+    | '/api/profile-cv'
     | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks/'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/talent'
     | '/verify'
     | '/api/groq-chat'
+    | '/api/profile-cv'
     | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/talent'
     | '/verify'
     | '/api/groq-chat'
+    | '/api/profile-cv'
     | '/assistant/$threadId'
     | '/tasks/$id'
     | '/tasks/'
@@ -181,6 +193,7 @@ export interface RootRouteChildren {
   TalentRoute: typeof TalentRoute
   VerifyRoute: typeof VerifyRoute
   ApiGroqChatRoute: typeof ApiGroqChatRoute
+  ApiProfileCvRoute: typeof ApiProfileCvRoute
   TasksIdRoute: typeof TasksIdRoute
   TasksIndexRoute: typeof TasksIndexRoute
 }
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGroqChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/profile-cv': {
+      id: '/api/profile-cv'
+      path: '/api/profile-cv'
+      fullPath: '/api/profile-cv'
+      preLoaderRoute: typeof ApiProfileCvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistant/$threadId': {
       id: '/assistant/$threadId'
       path: '/$threadId'
@@ -296,6 +316,7 @@ const rootRouteChildren: RootRouteChildren = {
   TalentRoute: TalentRoute,
   VerifyRoute: VerifyRoute,
   ApiGroqChatRoute: ApiGroqChatRoute,
+  ApiProfileCvRoute: ApiProfileCvRoute,
   TasksIdRoute: TasksIdRoute,
   TasksIndexRoute: TasksIndexRoute,
 }

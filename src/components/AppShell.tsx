@@ -1,10 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Briefcase, Bot, ClipboardList, Home, LogOut, MoreHorizontal, ScrollText, Settings, ShieldCheck, User, Wallet } from "lucide-react";
+import { Briefcase, Bot, ClipboardList, Home, LogIn, LogOut, MoreHorizontal, ScrollText, Settings, ShieldCheck, User, UserRound, Wallet } from "lucide-react";
 import { Button } from "@/components/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { short, useStore } from "@/lib/store";
 import logoIcon from "@/assets/logo-icon-a.png";
+import { useAuth } from "@/hooks/use-auth";
 
 const items = [
   { to: "/", label: "Beranda", icon: Home },
@@ -20,6 +21,7 @@ const roleLabel = { talent: "Talenta", employer: "Pemberi tugas", verifier: "Ver
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { wallet, disconnect } = useStore();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { pathname } = useLocation();
   const nav = items.filter((i) => !("role" in i) || !wallet || wallet.role === i.role);
   const primaryMobilePaths = new Set(["/tasks", "/verify", "/audit"]);
@@ -37,7 +39,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <WalletBox wallet={wallet} onOut={disconnect} />
+        <div className="space-y-2">
+          <AccountBox user={user} loading={authLoading} onSignOut={() => void signOut()} />
+          <WalletBox wallet={wallet} onOut={disconnect} />
+        </div>
       </aside>
       <div className="flex-1 pb-20 lg:pb-0">
         <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 sm:px-4 lg:hidden">
@@ -59,6 +64,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+            {!authLoading && (user ? (
+              <Link to="/profile" aria-label="Profil saya" title="Profil saya" className="rounded-full bg-secondary p-2 text-primary"><UserRound className="h-4 w-4" /></Link>
+            ) : (
+              <Link to="/auth" aria-label="Masuk ke akun" title="Masuk ke akun" className="rounded-full bg-secondary p-2 text-primary"><LogIn className="h-4 w-4" /></Link>
+            ))}
             {wallet && <Link to="/settings" aria-label="Pengaturan profil" title="Pengaturan profil" className="rounded-full bg-secondary p-2"><Settings className="h-4 w-4" /></Link>}
             <Link to="/connect" aria-label="Hubungkan wallet" className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold"><Wallet className="h-3.5 w-3.5 text-primary" /><span className="hidden min-[380px]:inline">{wallet ? short(wallet.address) : "Hubungkan"}</span><span className="min-[380px]:hidden">Wallet</span></Link>
           </div>
@@ -77,6 +87,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </nav>
+    </div>
+  );
+}
+
+function AccountBox({ user, loading, onSignOut }: { user: ReturnType<typeof useAuth>["user"]; loading: boolean; onSignOut: () => void }) {
+  if (loading) return <div className="h-10 animate-pulse rounded-lg bg-secondary" aria-hidden="true" />;
+  if (!user) return <Link to="/auth" className="flex items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm font-semibold"><LogIn className="h-4 w-4 text-primary" />Masuk untuk menyimpan profil</Link>;
+  return (
+    <div className="rounded-lg border border-border bg-background p-3 text-xs">
+      <p className="text-muted-foreground">Akun ProveWork</p>
+      <p className="mt-1 truncate font-semibold">{user.email ?? "Akun terhubung"}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <Link to="/profile" className="flex items-center gap-1 text-primary"><UserRound className="h-3 w-3" />Profil saya</Link>
+        <button type="button" onClick={onSignOut} className="flex items-center gap-1 text-muted-foreground hover:text-destructive"><LogOut className="h-3 w-3" />Keluar</button>
+      </div>
     </div>
   );
 }

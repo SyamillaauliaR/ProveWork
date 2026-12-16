@@ -542,6 +542,13 @@ export type Database = {
           title: string
         }[]
       }
+      profile_reputation: {
+        Args: { _profile_id: string }
+        Returns: {
+          attestation_count: number
+          average_score: number
+        }[]
+      }
     }
     Enums: {
       app_role: "talent" | "employer" | "verifier"

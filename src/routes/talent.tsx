@@ -26,7 +26,7 @@ function Talent() {
 
   return (
     <div>
-      <PageHeader title="Dashboard talenta" sub="Pengalaman mikro Anda, terverifikasi." />
+      <PageHeader title="Dashboard talenta" sub="Pengalaman mikro Anda, terverifikasi." action={<Link to="/profile" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Profil & berbagi</Link>} />
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Bukti" value={subs.length} />
         <Stat label="Disetujui" value={subs.filter((s) => s.status === "approved").length} />
