@@ -10,22 +10,31 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuditRouteImport } from './routes/audit'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TalentRouteImport } from './routes/talent'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as ApiGroqChatRouteImport } from './routes/api/groq-chat'
 import { Route as ApiProfileCvRouteImport } from './routes/api/profile-cv'
 import { Route as AssistantThreadIdRouteImport } from './routes/assistant.$threadId'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksIdRouteImport } from './routes/tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantRoute = AssistantRouteImport.update({
@@ -36,6 +45,11 @@ const AssistantRoute = AssistantRouteImport.update({
 const AuditRoute = AuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnectRoute = ConnectRouteImport.update({
@@ -63,6 +77,11 @@ const VerifyRoute = VerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiGroqChatRoute = ApiGroqChatRouteImport.update({
   id: '/api/groq-chat',
   path: '/api/groq-chat',
@@ -77,6 +96,16 @@ const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
   id: '/$threadId',
   path: '/$threadId',
   getParentRoute: () => AssistantRoute,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/tasks/',
@@ -93,14 +122,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
+  '/auth': typeof AuthRouteWithChildren
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
   '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/p/$slug': typeof PSlugRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
 }
@@ -108,30 +141,39 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
+  '/auth': typeof AuthRouteWithChildren
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
   '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/p/$slug': typeof PSlugRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks': typeof TasksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/assistant': typeof AssistantRouteWithChildren
   '/audit': typeof AuditRoute
+  '/auth': typeof AuthRouteWithChildren
   '/connect': typeof ConnectRoute
   '/employer': typeof EmployerRoute
   '/settings': typeof SettingsRoute
   '/talent': typeof TalentRoute
   '/verify': typeof VerifyRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/api/groq-chat': typeof ApiGroqChatRoute
   '/api/profile-cv': typeof ApiProfileCvRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/p/$slug': typeof PSlugRoute
   '/tasks/$id': typeof TasksIdRoute
   '/tasks/': typeof TasksIndexRoute
 }
@@ -141,14 +183,18 @@ export interface FileRouteTypes {
     | '/'
     | '/assistant'
     | '/audit'
+    | '/auth'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/profile'
     | '/api/groq-chat'
     | '/api/profile-cv'
     | '/assistant/$threadId'
+    | '/auth/callback'
+    | '/p/$slug'
     | '/tasks/$id'
     | '/tasks/'
   fileRoutesByTo: FileRoutesByTo
@@ -156,37 +202,48 @@ export interface FileRouteTypes {
     | '/'
     | '/assistant'
     | '/audit'
+    | '/auth'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/profile'
     | '/api/groq-chat'
     | '/api/profile-cv'
     | '/assistant/$threadId'
+    | '/auth/callback'
+    | '/p/$slug'
     | '/tasks/$id'
     | '/tasks'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/assistant'
     | '/audit'
+    | '/auth'
     | '/connect'
     | '/employer'
     | '/settings'
     | '/talent'
     | '/verify'
+    | '/_authenticated/profile'
     | '/api/groq-chat'
     | '/api/profile-cv'
     | '/assistant/$threadId'
+    | '/auth/callback'
+    | '/p/$slug'
     | '/tasks/$id'
     | '/tasks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AssistantRoute: typeof AssistantRouteWithChildren
   AuditRoute: typeof AuditRoute
+  AuthRoute: typeof AuthRouteWithChildren
   ConnectRoute: typeof ConnectRoute
   EmployerRoute: typeof EmployerRoute
   SettingsRoute: typeof SettingsRoute
@@ -194,6 +251,7 @@ export interface RootRouteChildren {
   VerifyRoute: typeof VerifyRoute
   ApiGroqChatRoute: typeof ApiGroqChatRoute
   ApiProfileCvRoute: typeof ApiProfileCvRoute
+  PSlugRoute: typeof PSlugRoute
   TasksIdRoute: typeof TasksIdRoute
   TasksIndexRoute: typeof TasksIndexRoute
 }
@@ -205,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant': {
@@ -219,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connect': {
@@ -256,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/groq-chat': {
       id: '/api/groq-chat'
       path: '/api/groq-chat'
@@ -277,6 +356,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssistantThreadIdRouteImport
       parentRoute: typeof AssistantRoute
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tasks/': {
       id: '/tasks/'
       path: '/tasks'
@@ -294,6 +387,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 interface AssistantRouteChildren {
   AssistantThreadIdRoute: typeof AssistantThreadIdRoute
 }
@@ -306,10 +410,22 @@ const AssistantRouteWithChildren = AssistantRoute._addFileChildren(
   AssistantRouteChildren,
 )
 
+interface AuthRouteChildren {
+  AuthCallbackRoute: typeof AuthCallbackRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallbackRoute: AuthCallbackRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AssistantRoute: AssistantRouteWithChildren,
   AuditRoute: AuditRoute,
+  AuthRoute: AuthRouteWithChildren,
   ConnectRoute: ConnectRoute,
   EmployerRoute: EmployerRoute,
   SettingsRoute: SettingsRoute,
@@ -317,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRoute: VerifyRoute,
   ApiGroqChatRoute: ApiGroqChatRoute,
   ApiProfileCvRoute: ApiProfileCvRoute,
+  PSlugRoute: PSlugRoute,
   TasksIdRoute: TasksIdRoute,
   TasksIndexRoute: TasksIndexRoute,
 }

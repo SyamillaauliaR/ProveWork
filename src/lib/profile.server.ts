@@ -105,6 +105,7 @@ export async function fetchOwnProfile(supabase: Client, userId: string): Promise
     id: profile.id,
     updatedAt: profile.updated_at,
     hasAccessCode: Boolean(profile.access_code_hash),
+    avatarPath: profile.avatar_path,
   };
 }
 

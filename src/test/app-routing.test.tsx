@@ -24,4 +24,12 @@ describe("App routing", () => {
     expect(workspace.at(-1)?.routeId).toBe("/assistant");
     expect(thread.at(-1)?.routeId).toBe("/assistant/$threadId");
   });
+
+  it("serves sign-in, the protected profile editor, and stable public profile links", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/auth").at(-1)?.routeId).toBe("/auth");
+    expect(router.matchRoutes("/profile").at(-1)?.routeId).toBe("/_authenticated/profile");
+    expect(router.matchRoutes("/p/rina-pratama").at(-1)?.routeId).toBe("/p/$slug");
+  });
 });

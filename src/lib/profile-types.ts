@@ -61,6 +61,7 @@ export interface OwnProfile extends PublicProfile {
   id: string;
   updatedAt: string;
   hasAccessCode: boolean;
+  avatarPath: string | null;
 }
 
 export type PublicProfileResult =
