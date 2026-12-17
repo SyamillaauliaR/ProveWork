@@ -161,7 +161,7 @@ function ProfileEditor({ profile }: { profile: OwnProfile }) {
 
               {visibility === "private" && (
                 <Field label="Kode akses baru">
-                  <Input type="password" value={accessCode} maxLength={64} onChange={(event) => setAccessCode(event.target.value)} autoComplete="new-password" placeholder="Minimal 6 karakter" />
+                  <Input aria-label="Kode akses baru" type="password" value={accessCode} maxLength={64} onChange={(event) => setAccessCode(event.target.value)} autoComplete="new-password" placeholder="Minimal 6 karakter" />
                   <span className="block text-xs text-muted-foreground">{profile.hasAccessCode ? "Kode sudah aktif. Kosongkan jika tidak ingin menggantinya." : "Wajib diisi sekali untuk membuka profil privat. Kode disimpan sebagai hash."}</span>
                 </Field>
               )}
