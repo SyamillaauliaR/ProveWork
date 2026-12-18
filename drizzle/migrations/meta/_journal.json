@@ -22,6 +22,20 @@
       "when": 1797379856141,
       "tag": "0002_add_profile_reputation_aggregate",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797560458549,
+      "tag": "0003_protect_profile_access_code_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797560545181,
+      "tag": "0004_use_precise_profile_score_average",
+      "breakpoints": true
     }
   ]
 }

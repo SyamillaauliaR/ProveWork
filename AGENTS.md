@@ -16,3 +16,4 @@
   unconditional save re-triggers its own effect and the page hangs.
 - Keep the narrow-screen bar focused on core work screens and expose remaining routes from the header menu so navigation stays reachable without crowding.
 - Keep provider calls and secret access in server-only helpers, so credentials never enter browser code.
+- Keep full profiles owner-readable in Cloud and expose shareable profile DTOs only after server-side privacy checks; this prevents access-code hashes and raw evidence leaking through direct reads.

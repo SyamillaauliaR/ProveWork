@@ -7,8 +7,9 @@
 - [ ] Verify uploaded-document context with the connected model.
 - [x] Polish the task, public verification, and audit screens.
 - [x] Create the account-owned profile, wallet, skill, task, evidence, attestation, and audit data foundation.
-- [ ] Add account sign-in and a private profile editor with skills and photo upload.
-- [ ] Add stable public profile links, three privacy modes, QR sharing, and reputation badges.
-- [ ] Generate and verify ATS-friendly CV PDF downloads.
-- [ ] Verify account isolation, privacy behavior, sharing, QR, and downloads on desktop and mobile.
-- [ ] Stop before the company dashboard.
+- [x] Add account sign-in and a private profile editor with skills and photo upload.
+- [x] Add stable public profile links, three privacy modes, QR sharing, and reputation badges.
+- [x] Generate and verify ATS-friendly CV PDF downloads.
+- [x] Verify account isolation, privacy behavior, sharing, QR, and downloads on desktop and mobile.
+- [x] Stop before the company dashboard.
+- [ ] Verify Google/Lovable provider sign-in end to end with the owner's interactive sign-in; authenticated profile checks passed with temporary test sessions.

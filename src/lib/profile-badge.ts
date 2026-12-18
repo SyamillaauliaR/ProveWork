@@ -15,7 +15,7 @@ const thresholds: { name: ReputationBadgeName; count: number; average: number }[
 export function profileBadgeFromSummary(attestationCount: number, averageScore: number): ReputationBadge | null {
   if (attestationCount === 0) return null;
   const roundedAverage = Math.round(averageScore);
-  const match = thresholds.find((threshold) => attestationCount >= threshold.count && roundedAverage >= threshold.average);
+  const match = thresholds.find((threshold) => attestationCount >= threshold.count && averageScore >= threshold.average);
   if (!match) return null;
 
   return { name: match.name, attestationCount, averageScore: roundedAverage };

@@ -17,6 +17,7 @@ describe("Profile reputation badges", () => {
   it("awards Gold with at least 5 valid attestations and average 85", () => {
     expect(profileBadgeFor(valid(85, 5))?.name).toBe("Gold");
     expect(profileBadgeFor(valid(84, 5))?.name).toBe("Silver");
+    expect(profileBadgeFor(valid(84.9, 5))?.name).toBe("Silver");
   });
 
   it("awards Platinum with at least 10 valid attestations and average 90", () => {
